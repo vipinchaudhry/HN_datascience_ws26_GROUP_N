@@ -238,17 +238,7 @@ data/raw/**/*.csv
 data/processed/*
 !data/processed/.gitkeep
 
-# --------------------------------------------------
-# Generated outputs
-# --------------------------------------------------
 
-outputs/*
-!outputs/figures/
-!outputs/tables/
-outputs/figures/*
-outputs/tables/*
-!outputs/figures/.gitkeep
-!outputs/tables/.gitkeep
 
 # --------------------------------------------------
 # Python environments and caches
@@ -268,3 +258,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# zip files
+*.zip
+

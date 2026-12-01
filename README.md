@@ -33,7 +33,7 @@ We identify closely contested votes and examine how members of different politic
 The project uses the HowTheyVote.eu roll-call voting dataset.
 
 - **Pinned release:** 2026-11-01
-- **Snapshot timestamp:** 2026-11-01 21:47:31 UTC
+- **Snapshot timestamp:** 2026-11-01 21:43:35 UTC
 - **Initial analysis scope:** 10th parliamentary term
 - **Main voting data:** `member_votes.csv`
 - **Dataset documentation:** [`docs/Tables_Explanation.md`](docs/Tables_Explanation.md)
@@ -106,7 +106,7 @@ HN_datascience_ws26_GROUP_N/
 ├── docs/
 │   ├── methodology_RQ1.md
 │   ├── methodology_RQ2.md  
-│   ├── methodology_RQ2.md  
+│   ├── methodology_RQ3.md  
 │   └── Tables_Explanation.md
 │
 ├── notebooks/
@@ -144,7 +144,7 @@ Some folders and files will be created as the implementation progresses.
 
 ## Setup
 
-The project uses Python 3.11.
+The project uses Python 3.13.17.
 
 ### 1. Clone the repository
 

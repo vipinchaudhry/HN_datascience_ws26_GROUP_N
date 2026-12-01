@@ -1,0 +1,11 @@
+[project]
+name = "beyond-party-lines"
+version = "0.1.0"
+description = "European Parliament roll-call voting analysis (TUM Heilbronn Data Science WS26, Group N)"
+requires-python = ">=3.13"
+
+[tool.pytest.ini_options]
+# Put the repo root on the import path so `import src...` works no matter
+# which folder pytest is started from.
+pythonpath = ["."]
+testpaths = ["src/tests"]
