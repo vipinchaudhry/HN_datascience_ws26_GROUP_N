@@ -1,0 +1,22 @@
+
+# Data handling
+numpy
+pandas
+scipy
+pyarrow
+
+# Visualisation
+matplotlib
+seaborn
+plotly
+
+# Network analysis and graph clustering
+networkx
+python-louvain
+
+# Statistical analysis and evaluation
+scikit-learn
+
+# Notebooks
+jupyterlab
+ipykernel
