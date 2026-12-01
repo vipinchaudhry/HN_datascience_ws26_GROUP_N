@@ -105,8 +105,8 @@ HN_datascience_ws26_GROUP_N/
 │
 ├── docs/
 │   ├── methodology_RQ1.md
-│   ├── methodology_RQ2.md  # to be added
-│   ├── methodology_RQ2.md  # to be added
+│   ├── methodology_RQ2.md  
+│   ├── methodology_RQ2.md  
 │   └── Tables_Explanation.md
 │
 ├── notebooks/
