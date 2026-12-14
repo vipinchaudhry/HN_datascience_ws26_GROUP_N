@@ -35,6 +35,8 @@ from src.data_loader import (
     load_members,
     load_table,
     load_votes,
+    parquet_available,
+    save_processed,
 )
 
 # First constituent sitting of the 10th term. Votes before this date belong to term 9.
@@ -140,13 +142,17 @@ def run(raw_dir: Path = RAW_DIR, processed_dir: Path = PROCESSED_DIR) -> dict:
     committees = load_table("responsible_committee_votes", raw_dir)
     vote_committees = committees[committees["vote_id"].isin(votes_t10["id"])]
 
-    votes_t10.to_parquet(processed_dir / "votes_t10.parquet", index=False)
-    mv_t10.to_parquet(processed_dir / "member_votes_t10.parquet", index=False)
-    members_t10.to_parquet(processed_dir / "members_t10.parquet", index=False)
-    vote_committees.to_parquet(processed_dir / "vote_committees_t10.parquet", index=False)
+        
+    # Parquet where possible, pickle where Windows blocks pyarrow (see data_loader.save_processed)
+    save_processed(votes_t10, "votes_t10", processed_dir)
+    save_processed(mv_t10, "member_votes_t10", processed_dir)
+    save_processed(members_t10, "members_t10", processed_dir)
+    save_processed(vote_committees, "vote_committees_t10", processed_dir)
+
     mismatches.to_csv(processed_dir / "count_check_t10.csv", index=False)
 
     summary = {
+        "file_format": "parquet" if parquet_available() else "pickle (parquet blocked/missing)",
         "votes": len(votes_t10),
         "first_vote": str(votes_t10["timestamp"].min()),
         "last_vote": str(votes_t10["timestamp"].max()),
@@ -156,9 +162,25 @@ def run(raw_dir: Path = RAW_DIR, processed_dir: Path = PROCESSED_DIR) -> dict:
         "group_switchers": int((members_t10["n_groups"] > 1).sum()),
         "count_mismatches": len(mismatches),
         "votes_with_committee": float(votes_t10["id"].isin(vote_committees["vote_id"]).mean()),
+        **structural_checks(votes_t10, mv_t10), # this unpacks the dictionary returned by structural_checks()
     }
     return summary
 
+def structural_checks(votes: pd.DataFrame, member_votes: pd.DataFrame) -> dict:
+    """
+    Basic integrity checks, e.g. every value should be 0; anything else means raw data changed or smth wrong in loading
+    in this case, analysis should not run
+    """
+    return {
+        "duplicate_vote_ids": int(votes["id"].duplicated().sum()),
+        # the same MEP listed twice on the same vote would double-count their position
+        "duplicate_member_votes": int(member_votes.duplicated(["vote_id", "member_id"]).sum()),
+        "missing_group": int(member_votes["group_code"].isna().sum()),
+        "missing_country": int(member_votes["country_code"].isna().sum()),
+        "missing_position": int(member_votes["position"].isna().sum()),
+        # member votes pointing to a vote that isn't in votes.csv
+        "orphan_member_votes": int((~member_votes["vote_id"].isin(votes["id"])).sum()),
+    }
 
 if __name__ == "__main__":
     for key, value in run().items():

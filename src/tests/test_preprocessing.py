@@ -6,6 +6,9 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from src.preprocessing import structural_checks
+
+
 # Repo root on the import path, in case this file is run directly.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -86,3 +89,9 @@ def test_member_table_switcher_and_participation(member_votes):
     assert table.loc[12, "n_groups"] == 2
     assert table.loc[12, "participation_rate"] == pytest.approx(2 / 3)
     assert table.loc[10, "main_group"] == "EPP"
+
+    def test_structual_checks_clean_and_dirty(votes, member_votes):
+        clean = structural_checks(votes, votes)
+        assert  all(v == 0 for v in clean.values())
+        dirty = pd.concat([member_votes, member_votes.iloc[[0]]]) # one duplicated row
+        assert structural_checks(votes, dirty)["duplicate_member_votes"] == 1

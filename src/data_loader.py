@@ -75,6 +75,70 @@ def load_group_memberships(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
     return pd.read_csv(_csv_path("group_memberships", raw_dir), parse_dates=["start_date", "end_date"])
 
 
+def parquet_available() -> bool:
+    """True if pandas can read/write parquet on this machine.
+
+    Parquet needs pyarrow (or fastparquet), which ship compiled .pyd/DLL files. On some
+    Windows machines, Smart App Control or a company policy blocks those files, so the
+    import fails even though the package is installed.
+    """
+    try:
+        import pyarrow.parquet  # noqa: F401  (importing loads the compiled parquet module)
+        return True
+    except Exception:
+        try:
+            import fastparquet  # noqa: F401
+            return True
+        except Exception:
+            return False
+
+
+def save_processed(df: pd.DataFrame, name: str, processed_dir: Path = PROCESSED_DIR, fmt: str | None = None) -> Path:
+    """Save a processed table as parquet, or as pickle if parquet isn't usable here.
+
+    Pickle is pandas' own format: it keeps all data types and needs no extra compiled
+    library. Processed files are never shared (each person regenerates them), so using a
+    different format on different machines is fine.
+    """
+    processed_dir = Path(processed_dir)
+    processed_dir.mkdir(parents=True, exist_ok=True)
+    fmt = fmt or ("parquet" if parquet_available() else "pickle")
+    if fmt == "parquet":
+        path = processed_dir / f"{name}.parquet"
+        df.to_parquet(path, index=False)
+    else:
+        path = processed_dir / f"{name}.pkl"
+        df.reset_index(drop=True).to_pickle(path)
+    return path
+
+
+def load_processed(name: str, processed_dir: Path = PROCESSED_DIR) -> pd.DataFrame:
+    """Load a processed table, whichever format it was saved in.
+
+    If both a .parquet and a .pkl version exist, the newer one is used (it's the one the
+    last preprocessing run wrote).
+    """
+    processed_dir = Path(processed_dir)
+    parquet_path = processed_dir / f"{name}.parquet"
+    pickle_path = processed_dir / f"{name}.pkl"
+    can_parquet = parquet_available()
+
+    candidates = [p for p in (parquet_path, pickle_path) if p.exists()]
+    if not can_parquet:
+        candidates = [p for p in candidates if p.suffix == ".pkl"]
+    if not candidates:
+        if parquet_path.exists():
+            raise ImportError(
+                f"{parquet_path.name} exists but parquet can't be read on this machine "
+                "(pyarrow is blocked or missing). Re-run `python -m src.preprocessing`: "
+                "it will save pickle files instead."
+            )
+        raise FileNotFoundError(f"No processed file '{name}' in {processed_dir}. Run `python -m src.preprocessing` first.")
+
+    newest = max(candidates, key=lambda p: p.stat().st_mtime)
+    return pd.read_parquet(newest) if newest.suffix == ".parquet" else pd.read_pickle(newest)
+
+
 def load_table(name: str, raw_dir: Path = RAW_DIR, **read_csv_kwargs) -> pd.DataFrame:
     """Generic loader for the small lookup/link tables, e.g. 'groups', 'countries',
     'committees', 'responsible_committee_votes', 'oeil_subject_votes',
