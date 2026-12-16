@@ -127,15 +127,25 @@ Run automatically by `python -m src.preprocessing`. Every value must be 0.
 
 ---
 
-## 6. Thresholds used in the analysis
+
+## 6. Thresholds and robustness subsets
+
+### 6.1 Thresholds (cut-offs that exclude data from a calculation)
 
 | Threshold | Value | Reason | Sensitivity check |
 |---|---|---|---|
 | Minimum votes cast per MEP for per-MEP rates | 1,000 (16 MEPs fall below) | Rates from few votes are noise | 500 and 2,000 |
 | Minimum participants for a group's per-vote cohesion | 5 | Cohesion of 1–4 people is meaningless | — |
-| Contested vote | `norm_margin < 0.2` | Where unity is actually tested | Results reported on all votes and on contested votes |
-| Main votes | `is_main == True` (715) | Publisher heuristic, not official | All votes primary; main votes as a check |
-| Time unit | Quarter | Monthly vote counts range from 24 to 591 | — |
+| Time unit for trends | Quarter | Monthly vote counts range from 24 to 591 | — |
+
+### 6.2 Robustness subsets (nothing is excluded from the main analysis)
+
+**All 6,411 votes are always the primary dataset.** Key results are additionally re-run on the subsets below. A result that holds on all votes and on the subsets is robust. A result that changes is reported as a finding in its own right (e.g. The Left is much less cohesive on main votes).
+
+| Subset | Definition | Votes | Why check it |
+|---|---|---|---|
+| Contested votes | `norm_margin < 0.2` (about 60/40 or closer) | 907 | Lopsided votes make every group look united; close votes are where unity is actually tested |
+| Main votes | `is_main == True` | 715 | Final votes on whole texts rather than amendments. `is_main` is a publisher heuristic with false negatives, so it is never used as the primary filter |
 
 ---
 
